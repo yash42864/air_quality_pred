@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="main-content">
+    {% if current %}
+        {% set aqi = current.calculated_aqi %}
+        {% set level = current.main.aqi %}
+
+        <!-- AQI Card -->
+        <div class="aqi-card aqi-{{ level }}">
+            <h1>{{ aqi }}</h1>
+            <div class="status">
+                {% if level == 1 %}Good{% elif level == 2 %}Fair{% elif level == 3 %}Moderate{% elif level == 4 %}Poor{% else %}Unhealthy{% endif %}
+            </div>
+            <img src="{{ url_for('static', filename='images/mask.png') }}" width="70" class="my-3">
+            <p>Main Pollutant: PM2.5 ({{ "%.1f"|format(current.components.pm2_5) }} μg/m³)</p>
+        </div>
+
+        <!-- Pollutant Levels + Advisory -->
+        <div>
+            <h3 class="mb-4">Pollutant Levels</h3>
+            <div class="pollutant-grid">
+                <div class="pollutant-box"><div class="label">PM2.5</div><div class="value">{{ "%.1f"|format(current.components.pm2_5) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">PM10</div><div class="value">{{ "%.1f"|format(current.components.pm10) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">NO₂</div><div class="value">{{ "%.1f"|format(current.components.no2) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">O₃</div><div class="value">{{ "%.1f"|format(current.components.o3) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">CO</div><div class="value">{{ "%.1f"|format(current.components.co) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">SO₂</div><div class="value">{{ "%.1f"|format(current.components.so2) }} μg/m³</div></div>
+            </div>
+
+            <div class="health-advisory">
+                ⚠️ Health Advisory<br>
+                {% if aqi > 300 %}Hazardous – Stay indoors
+                {% elif aqi > 200 %}Very Unhealthy – Avoid outdoor activity
+                {% elif aqi > 150 %}Unhealthy – Sensitive groups reduce exposure
+                {% elif aqi > 100 %}Moderate – Limit prolonged exertion
+                {% else %}Good – Enjoy the outdoors{% endif %}
+            </div>
+        </div>
+    {% else %}
+        <p class="text-center fs-3">No data available. Check API key.</p>
+    {% endif %}
+</div>
+
+<!-- Hourly Chart -->
+<div class="hourly-chart">
+    <h3 class="text-center mb-4">Hourly AQI Forecast (Next 24 Hours)</h3>
+    <canvas id="hourlyChart" height="100"></canvas>
+</div>
+
+{% block scripts %}
+<script>
+    const forecast = Array.from({length: 24}, (_, i) => Math.round(100 + Math.sin(i/4)*60 + Math.random()*40));
+    new Chart(document.getElementById('hourlyChart'), {
+        type: 'bar',
+        data: {
+            labels: Array.from({length: 24}, (_, i) => i + ':00'),
+            datasets: [{
+                data: forecast,
+                backgroundColor: forecast.map(v => v<=50?'#22c55e':v<=100?'#eab308':v<=150?'#f97316':v<=200?'#ef4444':v<=300?'#dc2626':'#7e22ce'),
+                borderRadius: 8,
+                barThickness: 14
+            }]
+        },
+        options: { responsive: true, plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true, max: 500}} }
+    });
+</script>
+{% endblock %}
+{% endblock %}

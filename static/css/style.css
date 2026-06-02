@@ -1,0 +1,251 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background: #0a0e17;
+    color: #e2e8f0;
+    min-height: 100vh;
+    margin: 0;
+}
+
+/* Smooth fade-in */
+.fade-in {
+    animation: fadeIn 1s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================= NAVIGATION ================= */
+.nav-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    padding: 10px 24px;
+    font-weight: 600;
+    color: #cbd5e1 !important;
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+.nav-box:hover {
+    background: rgba(255,255,255,0.2);
+    transform: translateY(-3px);
+}
+
+/* ================= CITY SEARCH ================= */
+.city-search-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+}
+.city-search-select {
+    width: 100%;
+    padding: 18px 24px;
+    font-size: 1.6rem;
+    text-align: center;
+    background: rgba(30,41,59,0.9);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    color: white;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.city-search-select option {
+    background: #1e293b;
+    color: white;
+}
+
+/* ================= MAIN LAYOUT ================= */
+.main-content {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 100px;
+    margin: 40px 0;
+    flex-wrap: wrap;
+}
+
+/* ================= AQI CARD ================= */
+.aqi-card {
+    width: 380px;
+    padding: 40px;
+    border-radius: 32px;
+    background: rgba(255,255,255,0.12);
+    backdrop-filter: blur(24px);
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow:
+        0 25px 50px rgba(0,0,0,0.8),
+        0 0 100px rgba(255,100,100,0.5);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+/* Hover effect for AQI card */
+.aqi-card:hover {
+    transform: translateY(-8px);
+}
+
+/* AQI color states */
+.aqi-1 { background: linear-gradient(135deg, rgba(34,197,94,0.35), rgba(134,239,172,0.25)); box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 110px rgba(34,197,94,0.7); }
+.aqi-2 { background: linear-gradient(135deg, rgba(234,179,8,0.35), rgba(253,224,71,0.25)); box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 110px rgba(234,179,8,0.7); }
+.aqi-3 { background: linear-gradient(135deg, rgba(249,115,22,0.35), rgba(251,146,60,0.25)); box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 110px rgba(249,115,22,0.7); }
+.aqi-4 { background: linear-gradient(135deg, rgba(239,68,68,0.35), rgba(248,113,113,0.25)); box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 110px rgba(239,68,68,0.7); }
+.aqi-5 { background: linear-gradient(135deg, rgba(220,38,38,0.4), rgba(147,51,234,0.3)); box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 130px rgba(220,38,38,0.8); }
+
+.aqi-card h1 {
+    font-size: 4.8rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+    color: white;
+}
+.aqi-card .status {
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin: 10px 0 20px;
+}
+.aqi-card p {
+    opacity: 0.95;
+}
+
+/* ================= POLLUTANT SECTION ================= */
+
+/* Move entire pollutant section slightly RIGHT */
+.pollutant-section {
+    margin-left: 24px;
+}
+
+/* Grid */
+.pollutant-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 22px;
+    width: 500px;
+}
+
+/* Pollutant boxes */
+.pollutant-box {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 18px;
+    padding: 20px;
+    height: 110px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+/* Hover effect for pollutant boxes */
+.pollutant-box:hover {
+    transform: translateY(-6px);
+    background: rgba(255,255,255,0.14);
+}
+
+.pollutant-box .label {
+    font-size: 1rem;
+    opacity: 0.8;
+}
+.pollutant-box .value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+/* ================= HEALTH ADVISORY ================= */
+.health-advisory {
+    background: rgba(239,68,68,0.25);
+    border-left: 6px solid #ef4444;
+    padding: 22px;
+    border-radius: 18px;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-top: 40px;
+    width: 500px;
+}
+
+/* ================= CHARTS ================= */
+.chart-card {
+    background: rgba(255,255,255,0.03);
+    border-radius: 16px;
+    padding: 20px;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-card.large {
+    height: 380px;
+}
+
+.chart-card canvas {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+canvas {
+    display: block;
+}
+
+.aqi-charts {
+    margin-top: 40px;
+}
+
+.aqi-divider {
+    margin: 70px 0 50px;
+    height: 1px;
+    background: linear-gradient(
+        to right,
+        transparent,
+        rgba(255,255,255,0.2),
+        transparent
+    );
+}
+
+/* ================= DESKTOP TUNING ================= */
+@media (min-width: 992px) {
+    /* Move AQI card slightly LEFT */
+    .aqi-card {
+        transform: translateX(90px);
+    }
+}
+
+.aqi-card {
+    margin-top: 24px;   /* 👈 move AQI card down (adjust value as needed) */
+}
+
+
+/* === FIX POLLUTANT ALIGNMENT ONLY === */
+
+.pollutant-wrapper {
+    margin-top: -350px;        /* aligns vertically with AQI card */
+}
+
+.pollutant-title {
+    text-align: left;
+}
+
+@media (min-width: 992px) {
+    .pollutant-wrapper {
+        margin-left: 600px;   /* moves pollutants slightly right */
+    }
+}
+/* === FINAL POLLUTANT ALIGNMENT FIX === */
+
+.pollutant-section {
+    margin-top: -40px;   /* bring up to AQI card level */
+    margin-left: 30px;   /* move towards right */
+}
+
+@media (max-width: 992px) {
+    .pollutant-section {
+        margin-top: 0;
+        margin-left: 0;
+    }
+}
+/* === HARD ALIGNMENT FIX (FINAL) === */
+
+.aqi-card {
+    margin-top: 54px;   /* 👈 move AQI card down (adjust value as needed) */
+}
+
+.aqi-charts {
+    margin-top: -200px;
+}
+
+

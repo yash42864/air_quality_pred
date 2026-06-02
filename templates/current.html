@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if current %}
+{% set aqi = current.calculated_aqi %}
+{% set level = current.main.aqi %}
+
+<!-- ================= TOP MAIN CONTENT ================= -->
+<div class="main-content mb-5">
+
+    <div class="row align-items-start">
+
+        <!-- AQI CARD -->
+        <div class="col-lg-5 mb-4 mb-lg-0">
+            <div class="aqi-card aqi-{{ level }}">
+                <h1>{{ aqi }}</h1>
+                <div class="status">
+                    {% if level == 1 %}Good
+                    {% elif level == 2 %}Fair
+                    {% elif level == 3 %}Moderate
+                    {% elif level == 4 %}Poor
+                    {% else %}Unhealthy{% endif %}
+                </div>
+                <img src="/Users/yash/Downloads/air_quality_project3/static/css/images/Screenshot 2025-12-16 at 11.15.02 AM.png">
+
+2
+                <p>Main Pollutant: PM2.5 ({{ "%.1f"|format(current.components.pm2_5) }} μg/m³)</p>
+            </div>
+        </div>
+
+        <!-- POLLUTANTS -->
+       <div class="pollutant-wrapper">
+    <h3 class="mb-4 pollutant-title">Pollutant Levels</h3>
+    <div class="pollutant-grid">
+
+            <div class="pollutant-grid">
+                <div class="pollutant-box"><div class="label">PM2.5</div><div class="value">{{ "%.1f"|format(current.components.pm2_5) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">PM10</div><div class="value">{{ "%.1f"|format(current.components.pm10) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">NO₂</div><div class="value">{{ "%.1f"|format(current.components.no2) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">O₃</div><div class="value">{{ "%.1f"|format(current.components.o3) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">CO</div><div class="value">{{ "%.1f"|format(current.components.co) }} μg/m³</div></div>
+                <div class="pollutant-box"><div class="label">SO₂</div><div class="value">{{ "%.1f"|format(current.components.so2) }} μg/m³</div></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="aqi-divider"></div>
+
+<!-- ================= VISUALIZATIONS ================= -->
+<h3 class="mb-4">Advanced AQI Visualizations</h3>
+
+<div class="row g-4 aqi-charts">
+
+    <div class="col-12">
+        <div class="chart-card large">
+            <canvas id="radarChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="chart-card">
+            <canvas id="barChart"></canvas>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="chart-card">
+            <canvas id="heatmapChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+/* ================= DATA ================= */
+const labels = ['PM2.5','PM10','NO₂','O₃','CO','SO₂'];
+const raw = [
+    {{ current.components.pm2_5 }},
+    {{ current.components.pm10 }},
+    {{ current.components.no2 }},
+    {{ current.components.o3 }},
+    {{ current.components.co }},
+    {{ current.components.so2 }}
+];
+
+const maxVal = Math.max(...raw);
+const norm = raw.map(v => v / maxVal);
+
+/* ================= BAR ================= */
+new Chart(barChart, {
+    type: 'bar',
+    data: {
+        labels,
+        datasets: [{
+            data: raw,
+            backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e','#3b82f6','#8b5cf6'],
+            borderRadius: 10
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } }
+    }
+});
+
+/* ================= RADAR ================= */
+new Chart(radarChart, {
+    type: 'radar',
+    data: {
+        labels,
+        datasets: [{
+            data: norm.map(v => v * 100),
+            backgroundColor: 'rgba(139,92,246,0.35)',
+            borderColor: '#8b5cf6',
+            pointBackgroundColor: '#c4b5fd'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            r: {
+                min: 0,
+                max: 100,
+                ticks: { display: false }
+            }
+        }
+    }
+});
+
+/* ================= HEATMAP (FIXED & WORKING) ================= */
+const heatData = [];
+for (let i = 0; i < labels.length; i++) {
+    for (let j = 0; j < labels.length; j++) {
+        heatData.push({
+            x: j,
+            y: i,
+            v: 1 - Math.abs(norm[i] - norm[j])
+        });
+    }
+}
+
+new Chart(heatmapChart, {
+    type: 'matrix',
+    data: {
+        datasets: [{
+            data: heatData,
+            width: 40,
+            height: 40,
+            backgroundColor: ctx => `rgba(99,102,241,${ctx.raw.v})`
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: ctx => `Similarity ${(ctx.raw.v * 100).toFixed(0)}%`
+                }
+            }
+        },
+        scales: {
+            x: {
+                type: 'linear',
+                min: 0,
+                max: labels.length,
+                ticks: {
+                    stepSize: 1,
+                    callback: v => labels[v] ?? ''
+                },
+                grid: { display: false }
+            },
+            y: {
+                type: 'linear',
+                min: 0,
+                max: labels.length,
+                ticks: {
+                    stepSize: 1,
+                    callback: v => labels[v] ?? ''
+                },
+                grid: { display: false }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

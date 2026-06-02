@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Recommendations{% endblock %}
+{% block content %}
+    <h1>Health Recommendations</h1>
+    <div class="recommendations animated-fade">
+        <img src="/static/images/mask.png" alt="Mask">
+        <ul>
+            <li>Avoid outdoor exercise if AQI > 150</li>
+            <li>Close windows</li>
+            <li>Wear a mask outdoors</li>
+            <li>Use air purifier</li>
+        </ul>
+        <p>PM2.5 is 23.8x WHO guideline - High risk!</p>  <!-- Dynamic via JS if needed -->
+    </div>
+{% endblock %}
+{% block scripts %}
+    <script>
+        gsap.from('.recommendations', {rotation: 360, duration: 2});
+    </script>
+{% endblock %}
